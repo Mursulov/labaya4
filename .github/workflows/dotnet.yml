@@ -1,0 +1,26 @@
+name: CI
+on:
+  push: {branches: [main, master]}
+  pull_request: {branches: [main, master]}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore & Test .NET
+        run: |
+          dotnet restore
+          dotnet build --no-restore --configuration Release
+          dotnet test --no-build --verbosity normal --configuration Release
+      - name: Setup C++ and run GoogleTest
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake g++
+          mkdir build && cd build
+          cmake ../CppTests
+          cmake --build .
+          ctest --output-on-failure
